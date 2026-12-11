@@ -1,5 +1,20 @@
 # demo-basic: the Greeting resource and the TableName counter table.
-# Read cases are read-only; the counter cases write demo data and restore it.
+# The suite owns main-counter: its first case writes the row at 0, and every case
+# that reads a row is marked `mutates`, so a read-only run skips it with the write.
+
+
+[[case]]
+name = "the counter row is written at 0 before anything reads it"
+protocol = "http"
+method = "PUT"
+path = "/api/tablename/main-counter"
+json = { count = 0 }
+[case.expect]
+status = 200
+content_type = "json"
+[[case.expect.json]]
+pointer = "/count"
+equals = 0
 
 
 [[case]]
@@ -29,6 +44,7 @@ shape = "problem"
 name = "list TableName"
 protocol = "http"
 path = "/api/tablename/?limit=2"
+mutates = true
 [case.expect]
 status = 200
 content_type = "json"
@@ -42,6 +58,7 @@ type = "string"
 name = "get TableName main-counter"
 protocol = "http"
 path = "/api/tablename/main-counter"
+mutates = true
 [case.expect]
 status = 200
 content_type = "json"
@@ -68,6 +85,7 @@ shape = "problem"
 name = "GraphQL list TableName"
 protocol = "graphql"
 query = "{ TableName(limit: 1) { id } }"
+mutates = true
 [case.expect]
 status = 200
 content_type = "json"
@@ -83,6 +101,7 @@ type = "string"
 name = "TableName rows carry an integer count"
 protocol = "http"
 path = "/api/tablename/?limit=1"
+mutates = true
 [case.expect]
 status = 200
 content_type = "json"
@@ -95,6 +114,7 @@ type = "integer"
 name = "GraphQL TableName by id"
 protocol = "graphql"
 query = "{ TableName(id: \"main-counter\") { id count } }"
+mutates = true
 [case.expect]
 status = 200
 content_type = "json"
